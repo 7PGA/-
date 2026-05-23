@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日 · 焦点</title>
+<style>
+  :root {
+    --bg: #f5f0eb;
+    --surface: #ffffff;
+    --text: #2c2c2c;
+    --text-muted: #999;
+    --accent: #e07a5f;
+    --accent-hover: #c9654d;
+    --border: #e8e3dd;
+    --shadow: 0 2px 16px rgba(0,0,0,0.06);
+    --timer-bg: #faf7f3;
+    --done: #81b29a;
+    --danger: #e07a5f;
+    --radius: 14px;
+    --transition: 0.2s ease;
+  }
+  [data-theme="dark"] {
+    --bg: #1a1a1a;
+    --surface: #242424;
+    --text: #e0e0e0;
+    --text-muted: #777;
+    --accent: #f2a68a;
+    --accent-hover: #e89576;
+    --border: #333;
+    --shadow: 0 2px 16px rgba(0,0,0,0.3);
+    --timer-bg: #1e1e1e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+    transition: background var(--transition), color var(--transition);
+  }
+
+  .container {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .greeting { font-size: 28px; font-weight: 700; letter-spacing: -0.3px; }
+  .date-info { font-size: 14px; color: var(--text-muted); margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 40px; height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all var(--transition);
+    box-shadow: var(--shadow);
+  }
+  .icon-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    transition: background var(--transition), border var(--transition);
+  }
+  .card-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  /* Focus section */
+  .focus-input {
+    width: 100%;
+    border: none;
+    border-bottom: 2px solid var(--border);
+    background: transparent;
+    font-size: 20px;
+    padding: 8px 0;
+    color: var(--text);
+    font-weight: 500;
+    outline: none;
+    transition: border-color var(--transition);
+    font-family: inherit;
+  }
+  .focus-input:focus { border-bottom-color: var(--accent); }
+  .focus-input::placeholder { color: var(--text-muted); opacity: 0.5; }
+
+  .focus-display {
+    font-size: 20px;
+    font-weight: 500;
+    padding: 8px 0;
+    cursor: pointer;
+    min-height: 42px;
+    display: flex; align-items: center;
+    word-break: break-word;
+  }
+  .focus-empty { color: var(--text-muted); opacity: 0.5; }
+
+  /* Timer */
+  .timer-ring-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 16px 0;
+  }
+  .timer-ring {
+    position: relative;
+    width: 180px; height: 180px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .timer-ring svg { position: absolute; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .timer-bg-circle {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 6;
+  }
+  .timer-progress {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 6;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.5s linear, stroke 0.3s;
+  }
+  .timer-progress.break { stroke: var(--done); }
+  .timer-text {
+    font-size: 38px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -1px;
+  }
+  .timer-label {
+    display: flex; justify-content: center; gap: 12px; margin-bottom: 16px;
+  }
+  .timer-label button {
+    border: none; background: transparent;
+    font-size: 13px; color: var(--text-muted); cursor: pointer;
+    padding: 4px 10px; border-radius: 6px; font-weight: 500;
+    transition: all var(--transition);
+    font-family: inherit;
+  }
+  .timer-label button.active { color: var(--accent); background: var(--timer-bg); }
+  .timer-actions {
+    display: flex; justify-content: center; gap: 12px;
+  }
+  .timer-btn {
+    padding: 10px 28px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+    font-family: inherit;
+  }
+  .timer-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .timer-btn.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .timer-btn.secondary:hover { color: var(--text); border-color: var(--text-muted); }
+
+  /* Todo */
+  .todo-form { display: flex; gap: 8px; margin-bottom: 14px; }
+  .todo-input {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    font-family: inherit;
+    transition: border-color var(--transition);
+  }
+  .todo-input:focus { border-color: var(--accent); }
+  .todo-add {
+    padding: 10px 16px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all var(--transition);
+    font-family: inherit;
+  }
+  .todo-add:hover { background: var(--accent-hover); }
+
+  .todo-list { list-style: none; }
+  .todo-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    animation: fadeIn 0.2s ease;
+  }
+  .todo-item:last-child { border-bottom: none; }
+  .todo-check {
+    width: 22px; height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all var(--transition);
+    background: transparent;
+  }
+  .todo-check:hover { border-color: var(--done); }
+  .todo-check.done {
+    background: var(--done);
+    border-color: var(--done);
+  }
+  .todo-check.done::after {
+    content: '✓';
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .todo-text {
+    flex: 1;
+    font-size: 15px;
+    transition: color var(--transition), text-decoration var(--transition);
+    word-break: break-word;
+  }
+  .todo-text.done {
+    color: var(--text-muted);
+    text-decoration: line-through;
+  }
+  .todo-del {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 16px;
+    opacity: 0;
+    transition: opacity var(--transition), color var(--transition);
+    padding: 4px;
+  }
+  .todo-item:hover .todo-del { opacity: 0.6; }
+  .todo-del:hover { opacity: 1 !important; color: var(--danger); }
+
+  .empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    padding: 20px 0;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Stats */
+  .stats { display: flex; gap: 16px; justify-content: center; }
+  .stat {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .stat strong { display: block; font-size: 22px; color: var(--text); }
+
+  @media (max-width: 480px) {
+    body { padding: 24px 12px; }
+    .greeting { font-size: 24px; }
+    .card { padding: 18px; }
+    .timer-ring { width: 150px; height: 150px; }
+    .timer-text { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <div class="greeting" id="greeting">你好</div>
+      <div class="date-info" id="dateInfo"></div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" title="切换主题">🌓</button>
+    </div>
+  </header>
+
+  <!-- 今日焦点 -->
+  <div class="card">
+    <div class="card-title">🎯 今天最重要的事</div>
+    <div id="focusContainer">
+      <input class="focus-input" id="focusInput" placeholder="今天我要完成……" maxlength="120">
+      <div class="focus-display" id="focusDisplay" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- 番茄钟 -->
+  <div class="card">
+    <div class="card-title">⏱ 专注计时器</div>
+    <div class="timer-label">
+      <button data-mode="focus" data-min="25" class="active">专注 25 分</button>
+      <button data-mode="focus" data-min="45">专注 45 分</button>
+      <button data-mode="break" data-min="5">休息 5 分</button>
+    </div>
+    <div class="timer-ring-wrap">
+      <div class="timer-ring">
+        <svg viewBox="0 0 200 200">
+          <circle class="timer-bg-circle" cx="100" cy="100" r="90"/>
+          <circle class="timer-progress" id="timerProgress" cx="100" cy="100" r="90"
+                  stroke-dasharray="565.49" stroke-dashoffset="0"/>
+        </svg>
+        <span class="timer-text" id="timerText">25:00</span>
+      </div>
+    </div>
+    <div class="timer-actions">
+      <button class="timer-btn" id="timerToggle">开始</button>
+      <button class="timer-btn secondary" id="timerReset">重置</button>
+    </div>
+  </div>
+
+  <!-- 待办 -->
+  <div class="card">
+    <div class="card-title">📋 待办清单</div>
+    <form class="todo-form" id="todoForm">
+      <input class="todo-input" id="todoInput" placeholder="添加新任务……" maxlength="200">
+      <button class="todo-add" type="submit">+</button>
+    </form>
+    <ul class="todo-list" id="todoList"></ul>
+    <div class="empty-state" id="todoEmpty">暂无任务 🎉</div>
+  </div>
+
+  <!-- 统计 -->
+  <div class="stats">
+    <div class="stat"><strong id="pomoCount">0</strong>今日番茄</div>
+    <div class="stat"><strong id="taskDoneCount">0</strong>任务完成</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // ─── 数据层 (localStorage) ───
+  const STORAGE = {
+    get(k, def) {
+      try { const v = localStorage.getItem('focus_' + k); return v != null ? JSON.parse(v) : def; }
+      catch { return def; }
+    },
+    set(k, v) { localStorage.setItem('focus_' + k, JSON.stringify(v)); }
+  };
+
+  let focus = STORAGE.get('focus', '');
+  let todos = STORAGE.get('todos', []);
+  let pomoCount = STORAGE.get('pomo_count', 0);
+  let lastDate = STORAGE.get('last_date', '');
+
+  // 跨天重置
+  const today = new Date().toDateString();
+  if (lastDate !== today) {
+    focus = '';
+    todos = [];
+    pomoCount = 0;
+    lastDate = today;
+    STORAGE.set('focus', '');
+    STORAGE.set('todos', []);
+    STORAGE.set('pomo_count', 0);
+    STORAGE.set('last_date', today);
+  }
+
+  // ─── 主题 ───
+  const themeToggle = document.getElementById('themeToggle');
+  let theme = STORAGE.get('theme', 'light');
+  document.documentElement.setAttribute('data-theme', theme);
+  themeToggle.addEventListener('click', () => {
+    theme = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    STORAGE.set('theme', theme);
+  });
+
+  // ─── 问候 ───
+  function updateGreeting() {
+    const h = new Date().getHours();
+    let g;
+    if (h < 6) g = '夜深了 🌙';
+    else if (h < 9) g = '早上好 ☀️';
+    else if (h < 12) g = '上午好 🌤';
+    else if (h < 14) g = '中午好 ☀️';
+    else if (h < 18) g = '下午好 🌈';
+    else if (h < 21) g = '傍晚好 🌅';
+    else g = '晚上好 🌙';
+    document.getElementById('greeting').textContent = g;
+
+    const opts = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+    document.getElementById('dateInfo').textContent = new Date().toLocaleDateString('zh-CN', opts);
+  }
+  updateGreeting();
+
+  // ─── 焦点 ───
+  const focusInput = document.getElementById('focusInput');
+  const focusDisplay = document.getElementById('focusDisplay');
+
+  function renderFocus() {
+    if (focus) {
+      focusInput.style.display = 'none';
+      focusDisplay.style.display = 'flex';
+      focusDisplay.textContent = focus;
+      document.title = '🎯 ' + focus + ' · 焦点';
+    } else {
+      focusInput.style.display = 'block';
+      focusDisplay.style.display = 'none';
+      focusInput.value = '';
+      document.title = '日 · 焦点';
+    }
+  }
+
+  focusInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      focus = focusInput.value.trim();
+      STORAGE.set('focus', focus);
+      renderFocus();
+    }
+  });
+
+  focusDisplay.addEventListener('click', () => {
+    focusInput.value = focus;
+    focus = '';
+    STORAGE.set('focus', '');
+    renderFocus();
+    focusInput.focus();
+  });
+
+  renderFocus();
+  if (focus) focusInput.value = focus;
+
+  // ─── 计时器 ───
+  const timerText = document.getElementById('timerText');
+  const timerProgress = document.getElementById('timerProgress');
+  const timerToggle = document.getElementById('timerToggle');
+  const timerReset = document.getElementById('timerReset');
+  const modeButtons = document.querySelectorAll('.timer-label button');
+  const CIRCUMFERENCE = 2 * Math.PI * 90; // ~565.49
+
+  let timerMode = 'focus';
+  let totalSeconds = 25 * 60;
+  let remainingSeconds = totalSeconds;
+  let timerInterval = null;
+
+  function fmtTime(s) {
+    const m = Math.floor(s / 60), sec = s % 60;
+    return m + ':' + String(sec).padStart(2, '0');
+  }
+
+  function updateTimerDisplay() {
+    timerText.textContent = fmtTime(remainingSeconds);
+    const offset = CIRCUMFERENCE * (1 - remainingSeconds / totalSeconds);
+    timerProgress.style.strokeDashoffset = offset;
+  }
+
+  function stopTimer() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    timerToggle.textContent = '开始';
+  }
+
+  function onTimerTick() {
+    remainingSeconds--;
+    updateTimerDisplay();
+    if (remainingSeconds <= 0) {
+      stopTimer();
+      if (timerMode === 'focus') {
+        pomoCount++;
+        STORAGE.set('pomo_count', pomoCount);
+        updateStats();
+      }
+      // 播放简短提示音
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = timerMode === 'focus' ? 660 : 880;
+        osc.type = 'sine';
+        gain.gain.value = 0.15;
+        osc.start(); osc.stop(ctx.currentTime + 0.3);
+      } catch (_) {}
+      alert(timerMode === 'focus' ? '🍅 番茄完成！休息一下吧~' : '☕ 休息结束，准备继续吧！');
+    }
+  }
+
+  timerToggle.addEventListener('click', () => {
+    if (timerInterval) {
+      stopTimer();
+    } else {
+      timerToggle.textContent = '暂停';
+      timerInterval = setInterval(onTimerTick, 1000);
+    }
+  });
+
+  timerReset.addEventListener('click', () => {
+    stopTimer();
+    remainingSeconds = totalSeconds;
+    updateTimerDisplay();
+  });
+
+  modeButtons.forEach(b => {
+    b.addEventListener('click', () => {
+      modeButtons.forEach(bb => bb.classList.remove('active'));
+      b.classList.add('active');
+      stopTimer();
+      timerMode = b.dataset.mode;
+      totalSeconds = parseInt(b.dataset.min) * 60;
+      remainingSeconds = totalSeconds;
+      if (timerMode === 'break') {
+        timerProgress.classList.add('break');
+      } else {
+        timerProgress.classList.remove('break');
+      }
+      updateTimerDisplay();
+    });
+  });
+
+  updateTimerDisplay();
+
+  // ─── 待办 ───
+  const todoForm = document.getElementById('todoForm');
+  const todoInput = document.getElementById('todoInput');
+  const todoList = document.getElementById('todoList');
+  const todoEmpty = document.getElementById('todoEmpty');
+
+  function saveTodos() { STORAGE.set('todos', todos); updateStats(); }
+  function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function renderTodos() {
+    todoList.innerHTML = '';
+    if (todos.length === 0) {
+      todoEmpty.style.display = 'block';
+    } else {
+      todoEmpty.style.display = 'none';
+      todos.forEach((t, i) => {
+        const li = document.createElement('li');
+        li.className = 'todo-item';
+        li.innerHTML = `
+          <div class="todo-check${t.done ? ' done' : ''}" data-index="${i}"></div>
+          <span class="todo-text${t.done ? ' done' : ''}">${escapeHtml(t.text)}</span>
+          <button class="todo-del" data-index="${i}">✕</button>
+        `;
+        todoList.appendChild(li);
+      });
+    }
+    updateStats();
+  }
+
+  function escapeHtml(s) {
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  todoForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = todoInput.value.trim();
+    if (!text) return;
+    todos.unshift({ id: genId(), text, done: false });
+    todoInput.value = '';
+    saveTodos();
+    renderTodos();
+  });
+
+  todoList.addEventListener('click', (e) => {
+    const index = parseInt(e.target.dataset.index);
+    if (isNaN(index)) return;
+    if (e.target.classList.contains('todo-check') || e.target.tagName === 'DIV') {
+      todos[index].done = !todos[index].done;
+      saveTodos();
+      renderTodos();
+    } else if (e.target.classList.contains('todo-del')) {
+      todos.splice(index, 1);
+      saveTodos();
+      renderTodos();
+    }
+  });
+
+  function updateStats() {
+    document.getElementById('pomoCount').textContent = pomoCount;
+    document.getElementById('taskDoneCount').textContent = todos.filter(t => t.done).length;
+  }
+
+  renderTodos();
+  updateStats();
+})();
+</script>
+</body>
+</html>
